@@ -1,0 +1,26 @@
+# 菜鸟去广告 Quantumult X 分流规则（由 Cainiao.sgmodule 的 [Rule] 转换）
+# 用法：作为分流引用资源导入，或粘贴到主配置 [filter_local]（放在 final 之前）
+# 原模块中 12 条 AND,((PROTOCOL,UDP),(DEST-PORT,443),...) 规则圈叉无等价写法，未转换：
+# 圈叉只能在主配置 [general] 全局加 udp_drop_list = QUIC 屏蔽所有 QUIC（影响全部 App，默认不加）
+
+host, amdc.m.taobao.com, reject
+host, amdc.alipay.com.cn, reject
+host, amdc.alipay.com, reject
+host, amdc-thirdparty.alipay.com, reject
+host, mdgw.alipay.com, reject
+host, mcgw.alipay.com, reject
+host, mugw.alipay.com, reject
+host, aquic.alipay.com, reject
+host, streamgw-quic.alipay.com, reject
+host, adtrack.qianwen.com, reject
+host, unet.ucweb.com, reject
+host, tnc3-alisc1.zijieapi.com, reject
+host, mssdk.volces.com, reject
+host, adgw.alipay.com, reject
+host, ef-dongfeng.tanx.com, reject
+
+host-suffix, cainiao.com, direct
+host-suffix, alicdn.com, direct
+host, guide-acs.m.taobao.com, direct
+host, mobilegw.alipay.com, direct
+host, mobilegw-sibling.alipay.com, direct

@@ -1,0 +1,75 @@
+#!name = 菜鸟去广告
+#!desc = 已同步适配微信/支付宝小程序（菜鸟、菜鸟裹裹寄件、菜鸟集运、菜鸟驿站）；移除开屏广告、穿山甲/优量汇广告、首页信息流广告瀑布流、首页/寄件/同城闪送/裹酱全屏弹窗、首页营销图标与活动卡片、我的页推广模块、搜索页推荐卡片、寄件页横幅/悬浮挂件/AI入口/营销角标与订单列表推广
+#!author = 杏九
+#!homepage = https://t.me/XinG9102
+#!tag = 去广告
+#
+# Quantumult X snippet（由 Cainiao.sgmodule 转换，单文件：分流 + 重写 + MITM 主机名）
+# 用法：同一个 URL 分别加到 [filter_remote] 与 [rewrite_remote]；
+#       另需在 [general] 手写一行  udp_drop_list = QUIC  （替代原模块 12 条 AND 规则，snippet 带不了）
+#
+# ---------- 分流（[filter_remote] 只解析这几行）----------
+host, amdc.m.taobao.com, reject
+host, amdc.alipay.com.cn, reject
+host, amdc.alipay.com, reject
+host, amdc-thirdparty.alipay.com, reject
+host, mdgw.alipay.com, reject
+host, mcgw.alipay.com, reject
+host, mugw.alipay.com, reject
+host, aquic.alipay.com, reject
+host, streamgw-quic.alipay.com, reject
+host, adtrack.qianwen.com, reject
+host, unet.ucweb.com, reject
+host, tnc3-alisc1.zijieapi.com, reject
+host, mssdk.volces.com, reject
+host, adgw.alipay.com, reject
+host, ef-dongfeng.tanx.com, reject
+host-suffix, cainiao.com, direct
+host-suffix, alicdn.com, direct
+host, guide-acs.m.taobao.com, direct
+host, mobilegw.alipay.com, direct
+host, mobilegw-sibling.alipay.com, direct
+
+# ---------- 重写：请求阶段回假数据拦截广告接口 ----------
+# 菜鸟支付宝小程序开屏与数字推广净化
+^https?:\/\/mobilegw(?:-sibling)?\.alipay\.com\/mgw\.htm(\?|$) url script-request-body https://raw.githubusercontent.com/xingjiu29/Cainiao/refs/heads/main/Cainiao.js
+# 菜鸟云控本地下发
+^https?:\/\/dorangesource\.alicdn\.com\/nscn[a-z]+\.json(\?|$) url script-request-header https://raw.githubusercontent.com/xingjiu29/Cainiao/refs/heads/main/Cainiao.js
+# 菜鸟拦截信息流与浮窗上报
+^https?:\/\/(netflow-mtop\.cainiao\.com|netflow-reply-mtop\.cainiao\.com|home-bff-mtop\.cainiao\.com|nbpushcenter-mtop\.cainiao\.com|cnactivitycenter-mtop\.cainiao\.com|cn-acs\.m\.cainiao\.com|acs-m\.conso\.cainiao\.com|guide-acs\.m\.taobao\.com)\/(gw|h5)\/(mtop\.cainiao\.guoguo\.nbnetflow\.ads\.index(\.cn)?|mtop\.cainiao\.adx\.flyad\.getad(\.cn)?|mtop\.cainiao\.pubaccount\.daily\.task\.activity\.task\.query(\.cn)?|mtop\.cainiao\.tdwxgateway\.common\.official\.follow\.guide(\.cn)?|mtop\.cainiao\.tdwxgateway\.feedback\.batch\.query\.info\.v2(\.cn)?|mtop\.cainiao\.tdwxgateway\.notify\.recommend(\.cn)?|mtop\.cainiao\.tdwxgateway\.longquan\.getresourcecontent(\.cn)?|mtop\.com\.cainiao\.longquan\.place\.getpageresourcecontent(\.cn)?|mtop\.cainiao\.tdbuyer\.query\.alipay\.notify\.msg\.template\.subscribe(\.cn)?|mtop\.cainiao\.adkeyword\.get(\.cn)?|mtop\.cainiao\.tdbuyer\.agent\.activity\.title\.config(\.cn)?|mtop\.cainiao\.app\.home\.v90\.bottom\.area(\.cn)?|mtop\.cainiao\.school\.homedelivery\.app\.home\.entry\.bubble(\.cn)?|mtop\.cainiao\.pickup\.business\.alipay\.user\.growth\.feeds\.query(\.cn)?|mtop\.cainiao\.pickup\.popup\.getnextpopupforalipay(\.cn)?|mtop\.cnmd\.pickup\.ads\.(show\.queryadvertisement|reply\.replyexpose\.batch)|mtop\.cainiao\.app\.home\.tabbar\.marketing\.get(\.cn)?|mtop\.cainiao\.nbpushcenter\.package\.homepage\.pop(\.cn)?|mtop\.cnactivitycenter\.feedsactivity\.queryexpandprogress(\.cn)?|mtop\.cainiao\.tdbuyer\.user\.vip88\.guide\.material\.get(\.cn)?|mtop\.cainiao\.(guoguo\.(tdwxgateway\.)?ads\.(expose\.mreply|expose\.reply|click\.reply|close\.reply)|global\.cngcf\.ads\.expose\.mreply)(\.cn)?)\/ url script-request-header https://raw.githubusercontent.com/xingjiu29/Cainiao/refs/heads/main/Cainiao.js
+# 菜鸟拦截寄件与详情黑名单广告位
+^https?:\/\/(?:cn-acs\.m\.cainiao\.com\/(?:gw|h5)\/mtop\.cainiao\.guoguo\.tdwxgateway\.ads\.show(?:\.cn)?\/.*(?:%22|")pit(?:%22|")(?:%3A|:)(?:%22|")(?:629|690|1140|1235|1471|1852|1856|1933|1938|2008|2069|2241|2288|2364|2461|2656|2660|2740|2741|2748|2787|2788|2794|2823|2832|2833)(?:%22|")|(?:netflow-mtop\.cainiao\.com|guide-acs\.m\.taobao\.com)\/(?:gw|h5)\/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.show(?:\.login)?(?:\.cn)?\/.*(?:%22|")pit(?:%22|")(?:%3A|:)(?:%22|")(?:10|52|177|205|328|366|469|481|498|615|618|629|690|894|899|958|1018|1028|1137|1140|1162|1235|1273|1275|1308|1332|1354|1371|1372|1391|1431|1471|1498|1555|1562|1788|1827|1852|1856|1893|1933|1938|2008|2069|2090|2114|2115|2117|2121|2125|2163|2166|2189|2190|2241|2253|2260|2288|2351|2364|2373|2415|2461|2466|2467|2468|2485|2491|2506|2575|2621|2656|2660|2714|2719|2721|2740|2741|2748|2756|2787|2788|2794|2823|2832|2833)(?:%22|")) url script-request-header https://raw.githubusercontent.com/xingjiu29/Cainiao/refs/heads/main/Cainiao.js
+
+# ---------- 重写：响应阶段改写返回体去广告 ----------
+# 菜鸟云控索引接管
+^https?:\/\/dorangesource\.alicdn\.com\/im[a-z0-9]+\.json(\?|$) url script-response-body https://raw.githubusercontent.com/xingjiu29/Cainiao/refs/heads/main/Cainiao.js
+# 菜鸟全场景去广告与净化
+^https?:\/\/(cn-acs\.m\.cainiao\.com|e2e-mtop\.cainiao\.com|netflow-mtop\.cainiao\.com|home-bff-mtop\.cainiao\.com|cn-lde-mtop\.cainiao\.com|acs-m\.conso\.cainiao\.com|guide-acs\.m\.taobao\.com)\/(gw|h5)\/(mtop\.cainiao\.guoguo\.nbnetflow\.ads\.(mshow|show(\.login)?|batch\.show(\.v2)?)(\.cn)?|mtop\.cainiao\.guoguo\.tdwxgateway\.ads\.show(\.cn)?|mtop\.cainiao\.global\.cngcf\.(nbnetflow\.(customer\.)?ads\.m?show|poplayer\.pull|ad\.render)(\.cn)?|mtop\.cainiao\.pickup\.alipay\.yz(\.tabthree)?\.resource\.home\.(header|footer)(\.cn)?|mtop\.cainiao\.app\.e2e\.engine\.page\.fetch(\.cn)?|mtop\.cainiao\.bff\.engine\.home\.main(\.cn)?|mtop\.cainiao\.tdbuyer\.cvr\.user\.strategy(\.cn)?|mtop\.cainiao\.tdservicedisplay\.service\.list\.discount(\.cn)?|mtop\.cainiao\.tdbuyer\.cusmer\.group\.international\.get\.global(\.cn)?|mtop\.cainiao\.lde\.detail\.ordercode\.mailno\.rescode\.get(\.cn)?)\/ url script-response-body https://raw.githubusercontent.com/xingjiu29/Cainiao/refs/heads/main/Cainiao.js
+# 菜鸟寄件页AI与营销模块净化
+^https?:\/\/page\.cainiao\.com\/mcn\/union-post(\/index\.html)?(\?|#|$) url script-response-body https://raw.githubusercontent.com/xingjiu29/Cainiao/refs/heads/main/Cainiao.js
+
+# ---------- 重写：请求头净化（对应原模块 [Header Rewrite] 的 3 条 http-request）----------
+# Accept-Encoding 强制 gzip（一条就够：只报 gzip 时服务端不会再用 zstd/字典压缩）
+^https?:\/\/(?:(?:cn-acs\.m|e2e-mtop|netflow-mtop|netflow-reply-mtop|home-bff-mtop|nbpushcenter-mtop|cnactivitycenter-mtop|cn-lde-mtop|acs-m\.conso)\.cainiao\.com\/(?:gw|h5)\/|guide-acs\.m\.taobao\.com\/(?:gw|h5)\/mtop\.(?:cainiao|cnmd|com\.cainiao)\.) url request-header (\r\n)[Aa]ccept-[Ee]ncoding: [^\r\n]*(\r\n) request-header $1Accept-Encoding: gzip$2
+# 删 available-dictionary（与上一条重复兜底）
+^https?:\/\/(?:(?:cn-acs\.m|e2e-mtop|netflow-mtop|netflow-reply-mtop|home-bff-mtop|nbpushcenter-mtop|cnactivitycenter-mtop|cn-lde-mtop|acs-m\.conso)\.cainiao\.com\/(?:gw|h5)\/|guide-acs\.m\.taobao\.com\/(?:gw|h5)\/mtop\.(?:cainiao|cnmd|com\.cainiao)\.) url request-header (\r\n)[Aa]vailable-[Dd]ictionary: [^\r\n]*(\r\n) request-header $1
+# 删 x-zstd（与第一条重复兜底）
+^https?:\/\/(?:(?:cn-acs\.m|e2e-mtop|netflow-mtop|netflow-reply-mtop|home-bff-mtop|nbpushcenter-mtop|cnactivitycenter-mtop|cn-lde-mtop|acs-m\.conso)\.cainiao\.com\/(?:gw|h5)\/|guide-acs\.m\.taobao\.com\/(?:gw|h5)\/mtop\.(?:cainiao|cnmd|com\.cainiao)\.) url request-header (\r\n)[Xx]-[Zz]std: [^\r\n]*(\r\n) request-header $1
+
+# ---------- MITM 主机名（QX 会把 hostname 行并入 [mitm]）----------
+hostname = cn-acs.m.cainiao.com, e2e-mtop.cainiao.com, netflow-mtop.cainiao.com, netflow-reply-mtop.cainiao.com, home-bff-mtop.cainiao.com, nbpushcenter-mtop.cainiao.com, cnactivitycenter-mtop.cainiao.com, cn-lde-mtop.cainiao.com, acs-m.conso.cainiao.com, page.cainiao.com, dorangesource.alicdn.com, guide-acs.m.taobao.com, mobilegw.alipay.com, mobilegw-sibling.alipay.com
+
+# 原模块 12 条 AND,((PROTOCOL,UDP),(DEST-PORT,443),(DOMAIN,x)),REJECT-NO-DROP 无法用 QX 分流表达，
+# 由 [general] 的 udp_drop_list = QUIC 全局替代，涉及域名：
+#   cn-acs.m.cainiao.com
+#   e2e-mtop.cainiao.com
+#   netflow-mtop.cainiao.com
+#   netflow-reply-mtop.cainiao.com
+#   home-bff-mtop.cainiao.com
+#   nbpushcenter-mtop.cainiao.com
+#   cnactivitycenter-mtop.cainiao.com
+#   cn-lde-mtop.cainiao.com
+#   acs-m.conso.cainiao.com
+#   guide-acs.m.taobao.com
+#   mobilegw.alipay.com
+#   mobilegw-sibling.alipay.com

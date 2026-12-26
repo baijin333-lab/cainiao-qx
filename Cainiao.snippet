@@ -59,8 +59,8 @@ host, mobilegw-sibling.alipay.com, direct
 # ---------- MITM 主机名（QX 会把 hostname 行并入 [mitm]）----------
 hostname = cn-acs.m.cainiao.com, e2e-mtop.cainiao.com, netflow-mtop.cainiao.com, netflow-reply-mtop.cainiao.com, home-bff-mtop.cainiao.com, nbpushcenter-mtop.cainiao.com, cnactivitycenter-mtop.cainiao.com, cn-lde-mtop.cainiao.com, acs-m.conso.cainiao.com, page.cainiao.com, dorangesource.alicdn.com, guide-acs.m.taobao.com, mobilegw.alipay.com, mobilegw-sibling.alipay.com
 
-# 原模块 12 条 AND,((PROTOCOL,UDP),(DEST-PORT,443),(DOMAIN,x)),REJECT-NO-DROP 无法用 QX 分流表达，
-# 由 [general] 的 udp_drop_list = QUIC 全局替代，涉及域名：
+# 原模块里那 12 条「仅丢弃 UDP 443」的域名规则无法用 QX 分流表达
+# 由 [general] 的 udp_drop_list = QUIC 全局替代 涉及域名如下
 #   cn-acs.m.cainiao.com
 #   e2e-mtop.cainiao.com
 #   netflow-mtop.cainiao.com
